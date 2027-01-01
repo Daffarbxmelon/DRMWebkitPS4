@@ -1,493 +1,239 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080d18">
-<title>PS4 Homebrew Dashboard</title>
+<title>DRMWebkitPS4 — Homebrew Dashboard</title>
 <style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#142139;--line:#2a3e5d;--blue:#55baff;--muted:#91a5c2}
 *{box-sizing:border-box}
-body{
- margin:0;background:#080d18;color:#fff;
- font-family:Arial,sans-serif
-}
-header{
- display:flex;justify-content:space-between;
- align-items:center;padding:17px;
- background:#111c30;border-bottom:1px solid #263a58;
- position:sticky;top:0;z-index:2
-}
-.logo{font-size:19px;font-weight:bold;color:#55baff}
-button,select{cursor:pointer;font-weight:bold}
-button{
- border:0;border-radius:9px;padding:13px;color:white;
- background:#1d6fc0
-}
-.update{background:#1678d2;font-size:12px}
-main{max-width:720px;margin:30px auto;padding:15px}
-h1{text-align:center}
-.sub{text-align:center;color:#8799b4}
-.menu{display:grid;gap:13px;margin-top:28px}
-.item{
- background:#142139;padding:21px;border-radius:13px;
- border:1px solid #2a3e5d;cursor:pointer
-}
-.item:hover{background:#1c3151}
-.item h2{margin:0 0 7px}
-.item p{margin:0;color:#91a5c2;font-size:13px}
-.panel{
- background:#142139;border:1px solid #2a3e5d;
- border-radius:13px;padding:19px;margin-top:18px
-}
-.panel h2{margin-top:0}
-.info{
- display:flex;justify-content:space-between;
- gap:12px;margin:13px 0;font-size:14px
-}
-.muted{color:#91a5c2}
-.status{font-size:13px;color:#5bd99c}
-.bad{color:#ff7777}
-.start{
- width:100%;padding:19px;font-size:19px;
- background:linear-gradient(90deg,#0878d8,#2453c7)
-}
-select{
- width:100%;padding:13px;border:0;border-radius:8px;
- background:#243650;color:white;margin:8px 0
-}
-.overlay{
- display:none;position:fixed;inset:0;background:#000c;
- z-index:5;justify-content:center;align-items:center;
- padding:15px
-}
-.modal{
- background:#142139;border:1px solid #344b6d;
- border-radius:15px;padding:22px;width:100%;
- max-width:440px;max-height:85vh;overflow:auto
-}
-.option{
- display:block;width:100%;text-align:left;
- margin:8px 0;background:#243650
-}
-.close{width:100%;background:#394960;margin-top:15px}
-.save{width:100%;margin-top:12px}
-footer{
- text-align:center;color:#8190a7;
- padding:28px 15px;font-size:12px;line-height:1.8
-}
-footer a{color:#55baff}
+body{margin:0;background:radial-gradient(ellipse at top,#142b49 0,var(--bg) 55%);color:#fff;font:16px Arial,sans-serif;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:#111c30;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.logo{font-weight:800;color:var(--blue);letter-spacing:.5px}
+main{max-width:760px;margin:28px auto;padding:0 16px}
+h1{text-align:center;margin-bottom:8px}
+.sub{text-align:center;color:var(--muted);margin-top:0}
+.panel,.item{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}
+.item{cursor:pointer;transition:.15s;margin:0}
+.item:hover,.item:focus{border-color:var(--blue);background:#1b3150;outline:none}
+.item h2{font-size:18px;margin:0 0 8px}
+.item p{font-size:12px;color:var(--muted);margin:0}
+.info{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #263a58;font-size:14px}
+.info:last-child{border:0}.muted{color:var(--muted)}
+button,select{font:inherit;cursor:pointer}
+button{border:0;border-radius:9px;padding:12px 15px;color:white;background:#1d6fc0;font-weight:bold}
+button:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.secondary{background:#273b58}.wide{width:100%;margin-top:12px}
+select{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:#243650;color:white;margin:8px 0 14px}
+.status{color:#5bd99c;font-size:13px}.warning{color:#ffca70}
+.counter{font-size:32px;color:var(--blue);font-weight:bold;text-align:center}
+.overlay{display:none;position:fixed;inset:0;background:#000c;z-index:5;justify-content:center;align-items:center;padding:15px}
+.modal{background:var(--panel);border:1px solid #344b6d;border-radius:15px;padding:22px;width:100%;max-width:440px}
+footer{text-align:center;color:#8190a7;padding:28px 15px;font-size:12px;line-height:1.8}
+a{color:var(--blue)}
+@media(max-width:540px){.menu{grid-template-columns:1fr}.item{padding:17px}header{padding:14px}}
 </style>
 </head>
-
 <body>
 <header>
- <div class="logo">PS4 HOMEBREW</div>
- <button class="update" onclick="updateCache()">
-  ↻ UPDATE CACHE
- </button>
+  <div class="logo">DRMWebkitPS4</div>
+  <button class="secondary" onclick="showSettings()">⚙ SETTINGS</button>
 </header>
 
 <main>
-<h1>Homebrew Menu</h1>
-<p class="sub">PlayStation 4 Homebrew Dashboard</p>
+  <h1>PS4 Homebrew Dashboard</h1>
+  <p class="sub">Independent community dashboard · Project DRMWebkitPS4</p>
 
-<div class="menu">
- <div class="item" onclick="openVersions('GoldHEN')">
-  <h2>GoldHEN</h2>
-  <p>Gold Homebrew Enabler</p>
- </div>
+  <div class="menu" aria-label="Pilih homebrew">
+    <div class="item" role="button" tabindex="0" onclick="chooseHen('GoldHEN')" onkeydown="keyChoose(event,'GoldHEN')">
+      <h2>GoldHEN</h2><p>Gold Homebrew Enabler</p>
+    </div>
+    <div class="item" role="button" tabindex="0" onclick="chooseHen('PS4HEN')" onkeydown="keyChoose(event,'PS4HEN')">
+      <h2>PS4HEN</h2><p>PlayStation 4 Homebrew Enabler</p>
+    </div>
+    <div class="item" role="button" tabindex="0" onclick="chooseHen('nexHEN')" onkeydown="keyChoose(event,'nexHEN')">
+      <h2>nexHEN</h2><p>Next Generation Homebrew Enabler</p>
+    </div>
+  </div>
 
- <div class="item" onclick="openVersions('PS4HEN')">
-  <h2>PS4HEN</h2>
-  <p>PlayStation 4 Homebrew Enabler</p>
- </div>
+  <section class="panel">
+    <h2>Selected Homebrew</h2>
+    <div class="info"><span class="muted">Homebrew</span><b id="currentHen">GoldHEN</b></div>
+    <div class="info"><span class="muted">Version</span><b id="currentVersion">Latest</b></div>
+    <div class="info"><span class="muted">Auto Run</span><b id="autoStatus">OFF</b></div>
+    <button class="wide" onclick="showSettings()">CONFIGURE VERSION</button>
+  </section>
 
- <div class="item" onclick="openVersions('nexHEN')">
-  <h2>nexHEN</h2>
-  <p>Next Generation Homebrew Enabler</p>
- </div>
-</div>
+  <section class="panel">
+    <h2>Dashboard Status</h2>
+    <div class="info"><span class="muted">Device</span><b id="device">Checking…</b></div>
+    <div class="info"><span class="muted">Browser</span><b id="browser">Checking…</b></div>
+    <div class="info"><span class="muted">Platform</span><b id="platform">Checking…</b></div>
+    <div class="info"><span class="muted">Firmware</span><b id="firmware">Not available</b></div>
+    <div class="info"><span class="muted">PS4 Detection</span><b id="compatibility">Checking…</b></div>
+  </section>
 
-<button style="width:100%;margin-top:20px;background:#273b58"
- onclick="showSettings()">⚙ SETTINGS</button>
+  <section class="panel">
+    <h2>Dashboard Activity</h2>
+    <div class="counter" id="counter">0/0</div>
+    <p class="muted" style="text-align:center">Successful / failed execution attempts</p>
+    <p id="startStatus" class="status">Dashboard ready. No execution attempt recorded.</p>
+    <button class="wide" onclick="recordSession()">▶ START DASHBOARD SESSION</button>
+    <p class="muted warning" style="font-size:12px">Informasi: halaman ini hanya dashboard konfigurasi. Tidak menjalankan exploit, jailbreak, atau payload.</p>
+  </section>
 
-<!-- START -->
-<section class="panel" style="text-align:center">
- <h2>Homebrew Launcher</h2>
- <div style="font-size:32px;color:#55baff;font-weight:bold"
- id="counter">0/0</div>
- <p class="muted">Success / Attempts</p>
- <p class="muted" id="tryText">Belum pernah dicoba</p>
-
- <button class="start" onclick="startHomebrew()">
-  ▶ START
- </button>
-
- <p id="startStatus" class="status">
-  Waiting for user action
- </p>
-</section>
-
-<!-- DEVICE -->
-<section class="panel">
- <h2>Device Information</h2>
- <div class="info"><span class="muted">Device</span><b id="device">Checking...</b></div>
- <div class="info"><span class="muted">Browser</span><b id="browser">Checking...</b></div>
- <div class="info"><span class="muted">Platform</span><b id="platform">Checking...</b></div>
- <div class="info"><span class="muted">Firmware</span><b id="firmware">Unknown</b></div>
- <div class="info"><span class="muted">Compatibility</span><b id="compatibility">Checking...</b></div>
-</section>
-
-<!-- SELECTED -->
-<section class="panel">
- <h2>Selected Homebrew</h2>
- <div class="info"><span class="muted">HEN</span><b id="currentHen">GoldHEN</b></div>
- <div class="info"><span class="muted">Version</span><b id="currentVersion">Latest</b></div>
- <div class="info"><span class="muted">Auto Run</span><b id="autoStatus">OFF</b></div>
-</section>
-
-<section class="panel">
- <h2>Offline Cache</h2>
- <p id="cacheStatus" class="status">Checking...</p>
- <p class="muted" style="font-size:12px">
-  Cache dashboard ini terpisah dari cache firmware WebKitty.
- </p>
-</section>
-
+  <section class="panel">
+    <h2>Offline Cache</h2>
+    <p id="cacheStatus" class="status">Checking cache support…</p>
+    <button class="secondary" onclick="updateCache()">↻ UPDATE CACHE</button>
+  </section>
 </main>
 
 <footer>
- <b>PS4 Homebrew Dashboard</b><br>
- Designed for PlayStation 4 Homebrew Community<br>
- Inspired by WebKitty<br>
- Credits: ArabPixel and WebKitty contributors<br>
- <a href="https://github.com/ArabPixel/WebKitty" target="_blank">
-  WebKitty GitHub Repository
- </a><br>
- Original project license: AGPL-3.0-or-later
+  <b>DRMWebkitPS4</b><br>
+  Independent community dashboard. Not affiliated with Sony Interactive Entertainment.<br>
+  Inspired by WebKitty · Credits to ArabPixel and WebKitty contributors.<br>
+  <a href="https://github.com/Daffarbxmelon/DRMWebkitPS4" target="_blank" rel="noopener">Project Repository</a>
+  · <a href="https://github.com/ArabPixel/WebKitty" target="_blank" rel="noopener">WebKitty</a><br>
+  License: AGPL-3.0
 </footer>
 
-<!-- VERSION MODAL -->
-<div class="overlay" id="versionMenu">
- <div class="modal">
-  <h2 id="versionTitle">Versions</h2>
-  <div id="versionList"></div>
-  <button class="close" onclick="closeMenu('versionMenu')">BACK</button>
- </div>
-</div>
-
-<!-- SETTINGS MODAL -->
-<div class="overlay" id="settingsMenu">
- <div class="modal">
-  <h2>⚙ Settings</h2>
-
-  <label>Homebrew</label>
-  <select id="settingHen" onchange="refreshVersions()">
-   <option>GoldHEN</option>
-   <option>PS4HEN</option>
-   <option>nexHEN</option>
-  </select>
-
-  <label>Selected Version</label>
-  <select id="settingVersion"></select>
-
-  <label style="display:block;margin-top:18px">
-   <input type="checkbox" id="autoRun">
-   Auto Run
-  </label>
-
-  <p class="muted" style="font-size:12px">
-   Auto Run mengingat konfigurasi dashboard.
-  </p>
-
-  <button class="save" onclick="saveSettings()">SAVE SETTINGS</button>
-  <button class="close" onclick="closeMenu('settingsMenu')">BACK</button>
- </div>
+<div class="overlay" id="settingsMenu" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal">
+    <h2 id="settingsTitle">⚙ Settings</h2>
+    <label for="settingHen">Homebrew</label>
+    <select id="settingHen" onchange="refreshVersions()">
+      <option>GoldHEN</option><option>PS4HEN</option><option>nexHEN</option>
+    </select>
+    <label for="settingVersion">Version</label>
+    <select id="settingVersion"></select>
+    <label><input type="checkbox" id="autoRun"> Auto Run (simpan pilihan sahaja)</label>
+    <div class="actions">
+      <button onclick="saveSettings()">SAVE SETTINGS</button>
+      <button class="secondary" onclick="closeSettings()">CLOSE</button>
+    </div>
+  </div>
 </div>
 
 <script>
-// =================================
-// HOMEbrew VERSIONS
-// =================================
-
+"use strict";
 const catalog={
- GoldHEN:[
-  "v2.4b19.3 (Latest)",
-  "v2.4b19",
-  "v2.4b18.14",
-  "v2.4b18.13",
-  "v2.4b18.12",
-  "v2.4b18.10"
- ],
- PS4HEN:[
-  "WebKitty default (upstream)"
- ],
- nexHEN:[
-  "WebKitty default (upstream)"
- ]
+  GoldHEN:["v2.4b19.3 (Latest)","v2.4b19","v2.4b18.14","v2.4b18.13","v2.4b18.12","v2.4b18.10"],
+  PS4HEN:["WebKitty default (upstream)"],
+  nexHEN:["WebKitty default (upstream)"]
 };
-
-const defaults={
- hen:"GoldHEN",
- version:catalog.GoldHEN[0],
- autoRun:false
-};
-
+const defaults={hen:"GoldHEN",version:catalog.GoldHEN[0],autoRun:false};
 let settings={...defaults};
-let deviceInfo={isPS4:false,firmware:"Unknown"};
+let successCount=0;
+let failedCount=0;
 
 function loadSettings(){
- try{
-  const saved=JSON.parse(
-   localStorage.getItem("ps4_settings")
-  );
-  if(saved) settings={...defaults,...saved};
- }catch(e){}
-
- if(!catalog[settings.hen]) settings={...defaults};
- if(!catalog[settings.hen].includes(settings.version)){
-  settings.version=catalog[settings.hen][0];
- }
- updateDisplay();
-}
-
-function updateDisplay(){
- document.getElementById("currentHen").textContent=settings.hen;
- document.getElementById("currentVersion").textContent=settings.version;
- document.getElementById("autoStatus").textContent=
-  settings.autoRun?"ON":"OFF";
-}
-
-function persistSettings(){
- localStorage.setItem("ps4_settings",JSON.stringify(settings));
- updateDisplay();
-}
-
-function openVersions(name){
- const list=document.getElementById("versionList");
- list.innerHTML="";
- document.getElementById("versionTitle").textContent=name+" Versions";
-
- catalog[name].forEach(version=>{
-  const button=document.createElement("button");
-  button.className="option";
-  button.textContent=version;
-  button.onclick=()=>{
-   settings.hen=name;
-   settings.version=version;
-   persistSettings();
-   closeMenu("versionMenu");
-  };
-  list.appendChild(button);
- });
-
- document.getElementById("versionMenu").style.display="flex";
-}
-
-function showSettings(){
- document.getElementById("settingHen").value=settings.hen;
- document.getElementById("autoRun").checked=settings.autoRun;
- refreshVersions();
- document.getElementById("settingsMenu").style.display="flex";
-}
-
-function refreshVersions(){
- const hen=document.getElementById("settingHen").value;
- const select=document.getElementById("settingVersion");
- select.innerHTML="";
-
- catalog[hen].forEach(version=>{
-  const option=document.createElement("option");
-  option.value=version;
-  option.textContent=version;
-  select.appendChild(option);
- });
-
- if(hen===settings.hen) select.value=settings.version;
-}
-
-function saveSettings(){
- settings.hen=document.getElementById("settingHen").value;
- settings.version=document.getElementById("settingVersion").value;
- settings.autoRun=document.getElementById("autoRun").checked;
- persistSettings();
- closeMenu("settingsMenu");
-}
-
-function closeMenu(id){
- document.getElementById(id).style.display="none";
-}
-
-// =================================
-// DEVICE DETECTION
-// =================================
-
-function detectDevice(){
- const ua=navigator.userAgent;
- let device="Unknown Device";
- let platform="Unknown";
- let browser="Unknown";
- let firmware="Unknown";
- let isPS4=false;
-
- // Conservative PS4 identification.
- if(/PlayStation 4/i.test(ua)){
-  device="PlayStation 4";
-  platform="PS4";
-  isPS4=true;
-
-  const match=ua.match(/PlayStation 4[ /]([\d.]+)/i);
-  if(match) firmware=match[1];
- }
- else if(/Android/i.test(ua)){
-  device="Android";
-  platform="Mobile";
- }
- else if(/iPhone|iPad|iPod/i.test(ua)){
-  device="iOS / iPadOS";
-  platform="Mobile";
- }
- else if(/Windows/i.test(ua)){
-  device="Windows PC";
-  platform="Desktop";
- }
- else if(/Macintosh|Mac OS/i.test(ua)){
-  device="macOS";
-  platform="Desktop";
- }
- else if(/Linux/i.test(ua)){
-  device="Linux PC";
-  platform="Desktop";
- }
-
- if(/Edg/i.test(ua)) browser="Microsoft Edge";
- else if(/Firefox/i.test(ua)) browser="Firefox";
- else if(/Chrome/i.test(ua)) browser="Chrome";
- else if(/Safari/i.test(ua)) browser="Safari";
-
- deviceInfo={isPS4,firmware};
-
- document.getElementById("device").textContent=device;
- document.getElementById("platform").textContent=platform;
- document.getElementById("browser").textContent=browser;
- document.getElementById("firmware").textContent=
-  isPS4?firmware:"Not available";
-
- const compatibility=document.getElementById("compatibility");
- compatibility.textContent=isPS4?"PS4 detected":"Not a PS4";
- compatibility.className=isPS4?"":"bad";
-}
-
-// =================================
-// TRY STATISTICS
-// Format: success / attempts
-// =================================
-
-let stats={success:0,attempts:0};
-
-function loadStats(){
- try{
-  const saved=JSON.parse(localStorage.getItem("ps4_stats"));
-  if(saved) stats=saved;
- }catch(e){}
- renderStats();
-}
-
-function renderStats(){
- document.getElementById("counter").textContent=
-  stats.success+"/"+stats.attempts;
-
- document.getElementById("tryText").textContent=
-  stats.attempts===0
-   ?"Belum pernah dicoba"
-   :"Total pemeriksaan: "+stats.attempts;
-}
-
-function startHomebrew(){
-
- const status=document.getElementById("startStatus");
-
- // Non-PS4 devices do not increment statistics.
- if(!deviceInfo.isPS4){
-  status.textContent="PERINGATAN: Perangkat ini bukan PS4!";
-  status.className="status bad";
-  alert("Tidak bisa! Silakan buka dashboard melalui browser PS4.");
-  return;
- }
-
- // Firmware is not considered verified from User-Agent alone.
- status.textContent=
-  "PS4 terdeteksi. Membuka host WebKitty resmi...";
-
- stats.attempts++;
-
- localStorage.setItem("ps4_stats",JSON.stringify(stats));
- renderStats();
-
- // Delegate actual operation to upstream WebKitty.
- window.location.href="http://webkitty.arabpixel.net/";
-}
-
-// =================================
-// OFFLINE DASHBOARD CACHE
-// =================================
-
-async function updateCache(){
- const status=document.getElementById("cacheStatus");
-
- if(!("serviceWorker" in navigator)){
-  status.textContent="Service Worker tidak didukung.";
-  return;
- }
-
- try{
-  const registration=await navigator.serviceWorker.getRegistration();
-
-  if(registration) await registration.update();
-
-  const cache=await caches.open("ps4-dashboard-v1");
-
-  await cache.addAll(["./","./index.html"]);
-
-  status.textContent="Dashboard cache updated.";
- }catch(e){
-  status.textContent="Cache gagal. Gunakan HTTPS dan coba lagi.";
- }
-
-}
-
-async function checkCache(){
- try{
-  const cache=await caches.open("ps4-dashboard-v1");
-  const saved=await cache.match("./index.html");
-
-  document.getElementById("cacheStatus").textContent=
-   saved?"Dashboard tersedia offline":"Belum ada offline cache";
- }catch(e){
-  document.getElementById("cacheStatus").textContent=
-   "Cache belum tersedia";
- }
-}
-
-// =================================
-// INITIALIZATION
-// =================================
-
-async function initialize(){
- loadSettings();
- loadStats();
- detectDevice();
-
- if("serviceWorker" in navigator){
   try{
-   await navigator.serviceWorker.register("./sw.js");
+    const saved=JSON.parse(localStorage.getItem("drmwebkitps4_settings")||"null");
+    if(saved) settings={...defaults,...saved};
   }catch(e){}
- }
-
- checkCache();
+  if(!catalog[settings.hen]) settings={...defaults};
+  if(!catalog[settings.hen].includes(settings.version)) settings.version=catalog[settings.hen][0];
+  updateDisplay();
 }
-
+function updateDisplay(){
+  document.getElementById("currentHen").textContent=settings.hen;
+  document.getElementById("currentVersion").textContent=settings.version;
+  document.getElementById("autoStatus").textContent=settings.autoRun?"ON":"OFF";
+}
+function chooseHen(name){
+  settings.hen=name;settings.version=catalog[name][0];persist(); 
+}
+function keyChoose(event,name){if(event.key==="Enter"||event.key===" "){event.preventDefault();chooseHen(name);}}
+function persist(){
+  try{localStorage.setItem("drmwebkitps4_settings",JSON.stringify(settings));}catch(e){}
+  updateDisplay();
+}
+function showSettings(){
+  document.getElementById("settingHen").value=settings.hen;
+  document.getElementById("autoRun").checked=settings.autoRun;
+  refreshVersions();
+  document.getElementById("settingsMenu").style.display="flex";
+}
+function closeSettings(){document.getElementById("settingsMenu").style.display="none";}
+function refreshVersions(){
+  const hen=document.getElementById("settingHen").value;
+  const select=document.getElementById("settingVersion");
+  select.replaceChildren();
+  catalog[hen].forEach(version=>{
+    const option=document.createElement("option");
+    option.value=version;option.textContent=version;select.appendChild(option);
+  });
+  if(hen===settings.hen) select.value=settings.version;
+}
+function saveSettings(){
+  settings.hen=document.getElementById("settingHen").value;
+  settings.version=document.getElementById("settingVersion").value;
+  settings.autoRun=document.getElementById("autoRun").checked;
+  persist();closeSettings();
+}
+function detectDevice(){
+  const ua=navigator.userAgent;
+  const isPS4=/PlayStation 4/i.test(ua);
+  let device="Unknown Device",platform="Unknown",browser="Unknown";
+  if(isPS4){device="PlayStation 4";platform="PS4";}
+  else if(/Android/i.test(ua)){device="Android";platform="Mobile";}
+  else if(/iPhone|iPad|iPod/i.test(ua)){device="iOS / iPadOS";platform="Mobile";}
+  else if(/Windows/i.test(ua)){device="Windows PC";platform="Desktop";}
+  else if(/Macintosh|Mac OS/i.test(ua)){device="macOS";platform="Desktop";}
+  else if(/Linux/i.test(ua)){device="Linux PC";platform="Desktop";}
+  if(/Edg/i.test(ua))browser="Microsoft Edge";
+  else if(/Firefox/i.test(ua))browser="Firefox";
+  else if(/Chrome/i.test(ua))browser="Chrome";
+  else if(/Safari/i.test(ua))browser="Safari";
+  document.getElementById("device").textContent=device;
+  document.getElementById("platform").textContent=platform;
+  document.getElementById("browser").textContent=browser;
+  document.getElementById("firmware").textContent="Tidak dapat diverifikasi dari browser";
+  const status=document.getElementById("compatibility");
+  status.textContent=isPS4?"PS4 detected":"Not a PS4";
+  status.style.color=isPS4?"#5bd99c":"#ff7777";
+}
+function renderTryCounter(){
+  document.getElementById("counter").textContent=successCount+"/"+failedCount;
+}
+function recordSession(){
+  // Opening the dashboard is not an execution attempt, so the counter stays 0/0.
+  document.getElementById("startStatus").textContent=
+    "Dashboard ready. No payload execution was started.";
+}
+// Call this only from a real PS4 execution integration after it reports a failure.
+// A normal page load, unsupported device, or dashboard button click must not increment it.
+function reportExecutionFailure(){
+  failedCount++;
+  renderTryCounter();
+  document.getElementById("startStatus").textContent=
+    "PS4 execution was attempted but failed.";
+}
+// Reserved for a future verified success callback from the PS4 integration.
+function reportExecutionSuccess(){
+  successCount++;
+  renderTryCounter();
+  document.getElementById("startStatus").textContent=
+    "PS4 execution completed successfully.";
+}
+async function updateCache(){
+  const status=document.getElementById("cacheStatus");
+  if(!("caches" in window)){status.textContent="Cache API tidak didukung browser ini.";return;}
+  try{
+    const cache=await caches.open("drmwebkitps4-dashboard-v1");
+    await cache.put(location.href,new Response(document.documentElement.outerHTML,{headers:{"Content-Type":"text/html"}}));
+    status.textContent="Dashboard page cached pada browser ini.";
+  }catch(e){status.textContent="Cache gagal. Coba melalui HTTPS atau localhost.";}
+}
+function initialize(){
+  loadSettings();detectDevice();
+  renderTryCounter();
+  document.getElementById("cacheStatus").textContent=("caches" in window)?"Cache API tersedia.":"Cache API tidak didukung.";
+}
 initialize();
 </script>
 </body>
